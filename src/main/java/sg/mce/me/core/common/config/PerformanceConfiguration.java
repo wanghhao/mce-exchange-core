@@ -1,6 +1,5 @@
 package sg.mce.me.core.common.config;
 
-
 import sg.mce.me.core.common.CoreWaitStrategy;
 import sg.mce.me.core.orderbook.IOrderBook;
 import sg.mce.me.core.orderbook.OrderBookDirectImpl;
@@ -41,12 +40,12 @@ public final class PerformanceConfiguration {
     private final int riskEnginesNum;
 
     /*
-     * max number of messages not processed by R2 stage. Must be less than quarter of ringBufferSize.
+     * max number of messages not processed by R2 stage. Must be less than quarter
+     * of ringBufferSize.
      * Lower values, like 100, provide better mean latency.
      * Higher values, like 2000 provide better throughput and tail latency.
      */
     private final int msgsInGroupLimit;
-
 
     /*
      * max interval when messages not processed by R2 stage.
@@ -59,8 +58,10 @@ public final class PerformanceConfiguration {
     /*
      * send L2 for every successfully executed command
      *
-     * Regular L2 updates is important for Risk Processor, to evaluate PnL for margin trading.
-     * By default (false), Matching Engine sends L2 only when requested by Grouping Processor (every 10ms).
+     * Regular L2 updates is important for Risk Processor, to evaluate PnL for
+     * margin trading.
+     * By default (false), Matching Engine sends L2 only when requested by Grouping
+     * Processor (every 10ms).
      * When true - L2 data will be sent for every successfully executed command.
      * Enabling this will impact the performance.
      *
@@ -69,7 +70,8 @@ public final class PerformanceConfiguration {
 
     /*
      * Depth of Regular L2 updates.
-     * Default is 8 (sufficient for Risk Processor because it does not check order book depth)
+     * Default is 8 (sufficient for Risk Processor because it does not check order
+     * book depth)
      * If set Integer.MAX_VALUE - full order book will be sent.
      */
     private final int l2RefreshDepth;
@@ -106,8 +108,12 @@ public final class PerformanceConfiguration {
                 ", l2RefreshDepth=" + l2RefreshDepth +
                 ", threadFactory=" + (threadFactory == null ? null : threadFactory.getClass().getSimpleName()) +
                 ", waitStrategy=" + waitStrategy +
-                ", orderBookFactory=" + (orderBookFactory == null ? null : orderBookFactory.getClass().getSimpleName()) +
-                ", binaryCommandsLz4CompressorFactory=" + (binaryCommandsLz4CompressorFactory == null ? null : binaryCommandsLz4CompressorFactory.getClass().getSimpleName()) +
+                ", orderBookFactory=" + (orderBookFactory == null ? null : orderBookFactory.getClass().getSimpleName())
+                +
+                ", binaryCommandsLz4CompressorFactory="
+                + (binaryCommandsLz4CompressorFactory == null ? null
+                        : binaryCommandsLz4CompressorFactory.getClass().getSimpleName())
+                +
                 '}';
     }
 
@@ -130,7 +136,7 @@ public final class PerformanceConfiguration {
     }
 
     public static PerformanceConfiguration.PerformanceConfigurationBuilder latencyPerformanceBuilder() {
-
+        final String os = System.getProperty("os.name");
         return builder()
                 .ringBufferSize(2 * 1024)
                 .matchingEnginesNum(1)
@@ -139,14 +145,17 @@ public final class PerformanceConfiguration {
                 .maxGroupDurationNs(10_000)
                 .sendL2ForEveryCmd(false)
                 .l2RefreshDepth(8)
-                .threadFactory(new AffinityThreadFactory(AffinityThreadFactory.ThreadAffinityMode.THREAD_AFFINITY_ENABLE_PER_LOGICAL_CORE))
+                .threadFactory(os.toLowerCase().startsWith("win")
+                        ? Thread::new
+                        : new AffinityThreadFactory(
+                                AffinityThreadFactory.ThreadAffinityMode.THREAD_AFFINITY_ENABLE_PER_LOGICAL_CORE))
                 .waitStrategy(CoreWaitStrategy.BUSY_SPIN)
                 .binaryCommandsLz4CompressorFactory(() -> LZ4Factory.fastestInstance().highCompressor())
                 .orderBookFactory(OrderBookDirectImpl::new);
     }
 
     public static PerformanceConfiguration.PerformanceConfigurationBuilder throughputPerformanceBuilder() {
-
+        final String os = System.getProperty("os.name");
         return builder()
                 .ringBufferSize(64 * 1024)
                 .matchingEnginesNum(4)
@@ -155,7 +164,10 @@ public final class PerformanceConfiguration {
                 .maxGroupDurationNs(4_000_000)
                 .sendL2ForEveryCmd(false)
                 .l2RefreshDepth(8)
-                .threadFactory(new AffinityThreadFactory(AffinityThreadFactory.ThreadAffinityMode.THREAD_AFFINITY_ENABLE_PER_LOGICAL_CORE))
+                .threadFactory(os.toLowerCase().startsWith("win")
+                        ? Thread::new
+                        : new AffinityThreadFactory(
+                                AffinityThreadFactory.ThreadAffinityMode.THREAD_AFFINITY_ENABLE_PER_LOGICAL_CORE))
                 .waitStrategy(CoreWaitStrategy.BUSY_SPIN)
                 .binaryCommandsLz4CompressorFactory(() -> LZ4Factory.fastestInstance().highCompressor())
                 .orderBookFactory(OrderBookDirectImpl::new);
