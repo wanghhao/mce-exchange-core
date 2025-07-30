@@ -1,0 +1,9 @@
+package sg.mce.me.core.common.api.binary;
+
+import net.openhft.chronicle.bytes.WriteBytesMarshallable;
+
+public interface BinaryDataCommand extends WriteBytesMarshallable {
+
+    int getBinaryCommandTypeCode();
+
+}
