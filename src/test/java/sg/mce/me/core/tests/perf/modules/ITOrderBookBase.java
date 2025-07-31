@@ -15,7 +15,7 @@
  */
 package sg.mce.me.core.tests.perf.modules;
 
-import jdk.nashorn.internal.ir.annotations.Ignore;
+import org.junit.jupiter.api.Disabled;
 import lombok.extern.slf4j.Slf4j;
 import net.openhft.affinity.AffinityLock;
 import org.junit.jupiter.api.AfterEach;
@@ -56,22 +56,22 @@ public abstract class ITOrderBookBase {
 
         // match all asks
         long askSum = Arrays.stream(snapshot.askVolumes).sum();
-        IOrderBook.processCommand(orderBook, OrderCommand.newOrder(IOC, 100000000000L, -1, maxPrice, maxPrice, askSum, BID));
-//        log.debug("{}", dumpOrderBook(orderBook.getL2MarketDataSnapshot(100000)));
+        IOrderBook.processCommand(orderBook,
+                OrderCommand.newOrder(IOC, 100000000000L, -1, maxPrice, maxPrice, askSum, BID));
+        // log.debug("{}", dumpOrderBook(orderBook.getL2MarketDataSnapshot(100000)));
 
         // match all bids
         long bidSum = Arrays.stream(snapshot.bidVolumes).sum();
 
-//        log.debug("Matching {} bids", bidSum);
+        // log.debug("Matching {} bids", bidSum);
         IOrderBook.processCommand(orderBook, OrderCommand.newOrder(IOC, 100000000001L, -2, 1, 0, bidSum, ASK));
 
-//        log.debug("{}", dumpOrderBook(orderBook.getL2MarketDataSnapshot(100000)));
+        // log.debug("{}", dumpOrderBook(orderBook.getL2MarketDataSnapshot(100000)));
 
         assertThat(orderBook.getL2MarketDataSnapshot(10000).askVolumes.length, is(0));
         assertThat(orderBook.getL2MarketDataSnapshot(10000).bidVolumes.length, is(0));
 
     }
-
 
     @Test
     public void performanceTest1K() {
@@ -123,7 +123,8 @@ public abstract class ITOrderBookBase {
                 }
                 t = System.currentTimeMillis() - t;
 
-                // weak compare orderBook final state just to make sure all commands executed same way
+                // weak compare orderBook final state just to make sure all commands executed
+                // same way
                 // TODO compare events
                 orderBook.validateInternalState();
                 assertThat(orderBook.stateHash(), is(genResult.getFinalOrderbookHash()));
@@ -139,36 +140,37 @@ public abstract class ITOrderBookBase {
         }
     }
 
-
     // ------------------------------- UTILITY METHODS --------------------------
 
-//    public void checkTrade(EventTranslator<MatcherTradeEvent> translatorLambda, long activeId, long matchedId, long price, long size) {
-//
-//        MatcherTradeEvent event = new MatcherTradeEvent();
-//        translatorLambda.translateTo(event, 0);
-//
-//        assertThat(event.eventType, is(MatcherEventType.TRADE));
-//
-//        assertThat(event.activeOrderId, is(activeId));
-//        assertThat(event.matchedOrderId, is(matchedId));
-//        assertThat(event.price, is(price));
-//        assertThat(event.size, is(size));
-//        // TODO add more checks for MatcherTradeEvent
-//    }
-//
-//    public void checkRejection(EventTranslator<MatcherTradeEvent> translatorLambda, long activeId, long size) {
-//
-//        MatcherTradeEvent event = new MatcherTradeEvent();
-//        translatorLambda.translateTo(event, 0);
-//
-//        assertThat(event.eventType, is(MatcherEventType.REJECTION));
-//
-//        assertThat(event.activeOrderId, is(activeId));
-//        assertThat(event.size, is(size));
-//        // TODO add more checks for MatcherTradeEvent
-//    }
+    // public void checkTrade(EventTranslator<MatcherTradeEvent> translatorLambda,
+    // long activeId, long matchedId, long price, long size) {
+    //
+    // MatcherTradeEvent event = new MatcherTradeEvent();
+    // translatorLambda.translateTo(event, 0);
+    //
+    // assertThat(event.eventType, is(MatcherEventType.TRADE));
+    //
+    // assertThat(event.activeOrderId, is(activeId));
+    // assertThat(event.matchedOrderId, is(matchedId));
+    // assertThat(event.price, is(price));
+    // assertThat(event.size, is(size));
+    // // TODO add more checks for MatcherTradeEvent
+    // }
+    //
+    // public void checkRejection(EventTranslator<MatcherTradeEvent>
+    // translatorLambda, long activeId, long size) {
+    //
+    // MatcherTradeEvent event = new MatcherTradeEvent();
+    // translatorLambda.translateTo(event, 0);
+    //
+    // assertThat(event.eventType, is(MatcherEventType.REJECTION));
+    //
+    // assertThat(event.activeOrderId, is(activeId));
+    // assertThat(event.size, is(size));
+    // // TODO add more checks for MatcherTradeEvent
+    // }
 
-    @Ignore
+    @Disabled
     @Test
     public void testNano() throws InterruptedException {
         long baseTime = System.currentTimeMillis() * 1_000_000 - System.nanoTime();
@@ -177,22 +179,22 @@ public abstract class ITOrderBookBase {
         int iterations = 5_000_000;
         long[] data = new long[iterations];
         for (int i = 0; i < iterations; i++) {
-            //Thread.sleep(0, 1000);
+            // Thread.sleep(0, 1000);
             data[i] = System.nanoTime() + baseTime;
 
-            log.debug("{}  {}ms {}ns {}", data[i], System.currentTimeMillis() - baseMillis, System.nanoTime() - baseNano, Instant.now());
+            log.debug("{}  {}ms {}ns {}", data[i], System.currentTimeMillis() - baseMillis,
+                    System.nanoTime() - baseNano, Instant.now());
 
         }
         log.debug("time: {}ns", System.nanoTime() + baseTime);
 
-//        for (int i = iterations - 1; i >= 0; i--) {
-//            log.debug("{}", data[i]);
-//        }
+        // for (int i = iterations - 1; i >= 0; i--) {
+        // log.debug("{}", data[i]);
+        // }
 
     }
 
-
-    @Ignore
+    @Disabled
     @Test
     public void testNano2() throws InterruptedException {
         long baseTime = System.currentTimeMillis() * 1_000_000 - System.nanoTime();
@@ -201,10 +203,11 @@ public abstract class ITOrderBookBase {
         int iterations = 5_000_000;
         long[] data = new long[iterations];
         for (int i = 0; i < iterations; i++) {
-            //Thread.sleep(0, 1000);
+            // Thread.sleep(0, 1000);
             data[i] = System.nanoTime() + baseTime;
 
-            //log.debug("{}  {}ms {}ns {}", data[i], System.currentTimeMillis() -  baseMillis, System.nanoTime() - baseNano, Instant.now() );
+            // log.debug("{} {}ms {}ns {}", data[i], System.currentTimeMillis() -
+            // baseMillis, System.nanoTime() - baseNano, Instant.now() );
 
         }
         log.debug("time: {}ns", System.nanoTime() + baseTime);
@@ -214,6 +217,5 @@ public abstract class ITOrderBookBase {
         }
 
     }
-
 
 }
